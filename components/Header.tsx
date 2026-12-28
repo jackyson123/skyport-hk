@@ -8,6 +8,7 @@ const NAV = [
   { href: "#flights", zh: "航班實況", en: "FLIGHTS" },
   { href: "#map", zh: "航廈地圖", en: "TERMINAL MAP" },
   { href: "#pinned", zh: "我的航班", en: "MY FLIGHTS" },
+  { href: "#pickup", zh: "接機牌", en: "PICK-UP SIGN" },
 ];
 
 export function Header() {
