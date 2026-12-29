@@ -1,6 +1,6 @@
 # ✈️ SkyPort HK · 香港機場實況通
 
-香港國際機場（HKG）即時航班實況看板：離港／抵港逐班狀態、登機閘口、行李認領轉盤、接機大堂，配一幅可點擊嘅 T1＋中場客運廊互動閘口地圖、安檢後步行時間估算、接機牌大字模式，同外遊模式匯率換算。
+香港國際機場（HKG）即時航班實況看板：離港／抵港逐班狀態、登機閘口、行李認領轉盤、接機大堂，配一幅可點擊嘅 T1＋中場客運廊互動閘口地圖、安檢後步行時間估算、接機牌大字模式、連休出發日提示卡，同外遊模式匯率換算。
 
 **Live：** https://skyport-hk.vercel.app
 
@@ -12,6 +12,7 @@
 - **真實官方數據** — 直接接駁香港機場管理局（HKIA）實時航班 API，香港時間自動取今日航班，伺服器快取 30 秒，前端每 30 秒自動更新。
 - **互動航廈地圖** — 自製 SVG 閘口分佈圖，覆蓋 T1 東／東北／西客運廊、北衛星客運廊、中場客運廊及 T2（1–36、40–50、60–71、201–230 共 89 個閘口）。點擊航班或閘口即高亮位置，顯示安檢後步行時間、是否需要乘搭無人駕駛列車（APM）及該閘口今日航班。
 - **接機牌大字模式** — 入接邊個（姓名／稱呼）同邊班抵港機，一㩒「舉起接機牌」即全屏大字顯示（字體按名長自動縮放，盡量入全屏並保持畫面長亮），同時顯示該航班即時狀態、行李帶同接機大堂（用返看板同一份 HKIA 數據，每 30 秒自動更新；聯號 codeshare 都配對到）。設定存於 `localStorage`（`skyport-pickup-v1`），refresh 後保留，可一鍵清除；今日搵唔到嗰班機時會照實標示，唔會作狀態，接機牌照樣舉得。
+- **連休出發日提示卡** — 揀連休出發日即顯示距離幾多日（今日／仲有 X 日／已過 X 日）同一般機場提醒（提早到機場、證件有效期、行李限制跟航空公司、交通預留時間、航班閘口以即時公佈為準；唔寫未核實嘅程序／時間數字）。設定只儲日期於 `localStorage`（`skyport-leave-trip-v1`），refresh 後保留，可改日期、可清除；唔儲證件號碼／航班訂位編號，無效日期會提示重新揀。
 - **我的航班** — 一鍵釘選航班（存於 `localStorage`），頂部卡片實時顯示倒數、閘口、行李帶同狀態。
 - **外遊模式 · 匯率換算** — 台灣新台幣（TWD）置前，另有日圓、人民幣、韓元、泰銖、美元、歐元、英鎊等共 17 種貨幣；雙向換算（外幣 ⇄ 港元）、找換店／銀行 vs 信用卡（FCC＋回贈）成本比較、速查表。匯率來自香港金融管理局每日匯率（非即時，標示觀察日），設定存於 `localStorage`（`skyport-travel-v1`），可一鍵重設；匯率服務失敗時明確顯示錯誤，唔會用假匯率，航班看板照常運作。
 - **搜尋與篩選** — 支援航班編號（含聯號）、城市中英文名、IATA 代碼、航空公司中英文名，以及「全部／即將起飛或抵港／延誤或取消」狀態篩選。
@@ -27,7 +28,7 @@
 - [Next.js 15](https://nextjs.org/) App Router + React 19 + TypeScript（strict）
 - Tailwind CSS 3（自訂瑞士航空風設計系統：深海藍 `#0B1E36`、暖白紙感 `#F7F8FA`、狀態綠／琥珀／紅）
 - API Routes（`app/api/flights/route.ts` HKIA 代理、`app/api/rates/route.ts` HKMA 每日匯率代理）＋ `vercel.json` 指定 `hkg1` 香港節點；航班上游快取 30 秒，匯率快取 10 分鐘
-- Vitest 單元測試（82 個，覆蓋 API parser、IATA／航空公司對照、狀態分類、搜尋篩選、步行估算、釘選儲存、接機牌設定／航班配對、外遊匯率換算／渠道比較／HKMA 資料解析）
+- Vitest 單元測試（89 個，覆蓋 API parser、IATA／航空公司對照、狀態分類、搜尋篩選、步行估算、釘選儲存、接機牌設定／航班配對、連休出發日驗證／倒數、外遊匯率換算／渠道比較／HKMA 資料解析）
 - Playwright 真實瀏覽器驗收測試（三個 viewport、0 console error、0 水平爆版、互動測試）
 
 ## 數據來源
@@ -56,7 +57,7 @@ npm install
 npm run dev        # http://localhost:3000
 npm run typecheck  # tsc --noEmit
 npm run lint       # eslint .
-npm run test       # vitest run（82 tests）
+npm run test       # vitest run（89 tests）
 npm run build
 npm start
 ```
@@ -84,6 +85,7 @@ components/
   TerminalMap.tsx        互動 SVG 航廈地圖＋閘口卡
   PinnedFlights.tsx      我的航班（localStorage）
   PickupSign.tsx         接機牌大字模式（全屏大字＋抵港狀態）
+  LeaveTripCard.tsx      連休出發日提示卡（倒數＋一般提醒，localStorage）
   TravelMode.tsx         外遊模式：匯率換算、找換店 vs 信用卡、速查表
 lib/
   flights.ts             正規化、搜尋、篩選、倒數
@@ -93,6 +95,7 @@ lib/
   airlines.ts            83 間航空公司 ICAO／IATA／中英文對照
   pins.ts                釘選資料模型與儲存格式
   pickup-sign.ts         接機牌設定儲存、抵港航班配對、大字字體大小
+  leave-trip.ts          連休出發日驗證、設定解析、倒數狀態、一般提醒
   travel-fx.ts           外遊貨幣清單、換算／渠道比較、設定儲存、HKMA 解析
 scripts/e2e.py           Playwright 三視口驗收
 ```

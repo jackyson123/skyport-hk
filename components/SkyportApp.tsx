@@ -12,6 +12,7 @@ import { BoardPanel } from "./BoardPanel";
 import { CompactBoard } from "./CompactBoard";
 import { Controls } from "./Controls";
 import { Header } from "./Header";
+import { LeaveTripCard } from "./LeaveTripCard";
 import { PickupSign } from "./PickupSign";
 import { PinnedFlights } from "./PinnedFlights";
 import { TerminalMap } from "./TerminalMap";
@@ -236,6 +237,10 @@ export default function SkyportApp() {
 
         <div className="mt-5">
           <PickupSign arrivals={arrivals} nowMinutes={minutes} updatedLabel={updatedLabel} />
+        </div>
+
+        <div className="mt-5">
+          <LeaveTripCard />
         </div>
 
         <div className="mt-5">
